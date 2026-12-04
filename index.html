@@ -955,7 +955,7 @@
           <label for="loginPassword">Password</label>
           <div class="input-wrap">
             <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password" />
-            <button type="button" class="eye-btn" onclick="toggleLoginPass()">Show</button>
+            <button type="button" class="eye-btn" onclick="toggleLoginPass(this)">Show</button>
           </div>
         </div>
         <button type="submit" class="login-btn">Sign In →</button>
@@ -1819,9 +1819,8 @@ function toggleSidebar(force) {
   b.classList.toggle('open', open);
 }
 
-function toggleLoginPass() {
+function toggleLoginPass(btn) {
   const inp = document.getElementById('loginPassword');
-  const btn = event.target;
   const isPass = inp.type === 'password';
   inp.type = isPass ? 'text' : 'password';
   btn.textContent = isPass ? 'Hide' : 'Show';
@@ -2054,10 +2053,12 @@ function saveUser(e) {
   }
 }
 
-function togglePassReveal(btn, pass) {
+function togglePassReveal(btn, userKey) {
+  const u = db.users.find(x => x._key === userKey);
+  if (!u) return;
   const span = btn.previousElementSibling;
   const shown = btn.dataset.shown === '1';
-  span.textContent = shown ? '••••••••' : pass;
+  span.textContent = shown ? '••••••••' : (u.password || '');
   btn.textContent = shown ? 'Show' : 'Hide';
   btn.dataset.shown = shown ? '0' : '1';
 }
@@ -2074,7 +2075,7 @@ function renderUsers() {
     return `<tr>
       <td><b>${esc(u.name)}</b><div class="small muted">${esc(u.designation || 'Staff')}</div></td>
       <td><code>${esc(u.username)}</code></td>
-      <td><code>••••••••</code> <button class="btn sm" data-shown="0" onclick="togglePassReveal(this, '${esc(u.password).replace(/'/g, "\\'")}')">Show</button></td>
+      <td><code>••••••••</code> <button class="btn sm" data-shown="0" onclick="togglePassReveal(this, '${u._key}')">Show</button></td>
       <td><span class="pill ${pClass}">${esc(u.permission)}</span></td>
       <td><div style="max-width:340px;line-height:1.6">${tags || '<span class="muted">None</span>'}</div></td>
       <td class="actions-cell">
@@ -2406,7 +2407,7 @@ function renderParticipations() {
       <td><b>${esc(p.driveName)}</b><div class="small muted">${esc(p.driveLocation || '')}</div></td>
       <td><b>${esc(p.volunteerName)}</b><div class="small muted">${esc(p.volunteerId)}</div></td>
       <td>
-        ${isRO ? `<span class="pill ${p.status.startsWith('P') ? 'present' : p.status.startsWith('A') ? 'absent' : 'na'}">${esc(p.status)}</span>` : `
+        ${isRO ? `<span class="pill ${(p.status || '').startsWith('P') ? 'present' : (p.status || '').startsWith('A') ? 'absent' : 'na'}">${esc(p.status || '—')}</span>` : `
         <select onchange="quickUpdatePartStatus('${p._key}', this.value)" style="padding:5px 8px;border:1px solid var(--slate-300);border-radius:6px;font-size:12px;font-weight:600">
           <option value="P-present" ${p.status==='P-present'||p.status==='Present'?'selected':''}>P-present</option>
           <option value="A-Absent" ${p.status==='A-Absent'||p.status==='Absent'?'selected':''}>A-Absent</option>
