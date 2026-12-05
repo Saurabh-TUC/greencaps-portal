@@ -1,1 +1,0 @@
-# greencaps-portal
