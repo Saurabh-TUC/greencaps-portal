@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GreenCaps Foundation internal operations portal" />
+  <meta name="theme-color" content="#0f3322" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23257a50'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EG%3C/text%3E%3C/svg%3E" />
+  <title>GreenCaps Foundation | Enterprise Operations & Drive Management Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/glossy.css" />
+</head>
+<body>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="loginOverlay">
+  <div class="login-hero">
+    <div class="hero-brand">
+      <div class="hero-logo">G</div>
+      <div>
+        <h2>GREENCAPS FOUNDATION</h2>
+        <span>Section 8 Non-Profit Company · Operations Portal</span>
+      </div>
+    </div>
+
+    <div class="hero-copy">
+      <div class="hero-badge">● Enterprise Operations Workspace</div>
+      <h1>Small actions.<br>Greener communities.</h1>
+      <p>Unified operations platform to coordinate volunteers, community cleanliness &amp; plantation drives, site attendance, financial compliance, inventory, and official registers.</p>
+      <div class="hero-pillars">
+        <div class="hero-pillar">
+          <strong>Role-Based Access</strong>
+          <span>Granular tab-wise permissions for directors, coordinators &amp; auditors.</span>
+        </div>
+        <div class="hero-pillar">
+          <strong>Audit-Ready Records</strong>
+          <span>Structured finance ledgers, CSV exports, and official letter/certificate registers.</span>
+        </div>
+        <div class="hero-pillar">
+          <strong>Drive &amp; Roster Tracking</strong>
+          <span>Linked volunteer availability, attendance status, and field hours.</span>
+        </div>
+        <div class="hero-pillar">
+          <strong>Zero-Loss Backups</strong>
+          <span>Instant JSON database snapshots and one-click recovery.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-foot">© <span id="loginYear"></span> GreenCaps Foundation · Internal Management System</div>
+  </div>
+
+  <div class="login-pane">
+    <div class="login-card">
+      <h2>Sign in to Portal</h2>
+      <p class="subtitle">Enter your assigned organizational credentials to continue.</p>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="login-field">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="e.g. Admin" required autofocus autocomplete="username" />
+        </div>
+        <div class="login-field">
+          <label for="loginPassword">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="loginPassword" placeholder="Enter your password" required autocomplete="current-password" />
+            <button type="button" class="eye-btn" onclick="toggleLoginPass(this)">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="login-btn">Sign In →</button>
+        <div id="loginError" class="login-err"></div>
+      </form>
+      <div class="login-meta">
+        Authorized GreenCaps Foundation personnel only.<br>Contact Super Admin for tab permissions or account resets.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APPLICATION SHELL ==================== -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleSidebar(false)"></div>
+
+<div class="layout" id="mainLayout" style="display:none">
+  <aside class="side" id="sidebar">
+    <div class="brand">
+      <div class="logo">G</div>
+      <div>
+        <b>GREENCAPS<br>FOUNDATION</b>
+        <small>Operations &amp; Drive ERP</small>
+      </div>
+    </div>
+
+    <div class="nav-scroll" id="nav">
+      <div class="nav-group" data-group="overview">
+        <div class="nav-group-label">Overview</div>
+        <div class="nav">
+          <button data-page="dashboard" id="nav_dashboard"><span class="ico">▦</span> Dashboard</button>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="operations">
+        <div class="nav-group-label">Operations</div>
+        <div class="nav">
+          <button data-page="volunteers" id="nav_volunteers"><span class="ico">♧</span> Volunteer Master</button>
+          <button data-page="projects" id="nav_projects"><span class="ico">▣</span> Projects</button>
+          <button data-page="drives" id="nav_drives"><span class="ico">✳</span> Drives &amp; Events</button>
+          <button data-page="participation" id="nav_participation"><span class="ico">✓</span> Participation &amp; Attendance</button>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="resources">
+        <div class="nav-group-label">Finance &amp; Compliance</div>
+        <div class="nav">
+          <button data-page="finance" id="nav_finance"><span class="ico">₹</span> Finance &amp; Expenses</button>
+          <button data-page="inventory" id="nav_inventory"><span class="ico">▤</span> Inventory &amp; Supplies</button>
+          <button data-page="registers" id="nav_registers"><span class="ico">§</span> Official Registers</button>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="admin">
+        <div class="nav-group-label">Administration</div>
+        <div class="nav">
+          <button data-page="import" id="nav_import"><span class="ico">⇧</span> Data Import</button>
+          <button data-page="reports" id="nav_reports"><span class="ico">▥</span> Reports &amp; Exports</button>
+          <button data-page="users" id="nav_users"><span class="ico">⚙</span> Users &amp; Permissions</button>
+          <button data-page="backup" id="nav_backup"><span class="ico">⛁</span> Backup &amp; Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidefoot">
+      <strong>GreenCaps Foundation</strong>
+      Section 8 Non-Profit Company<br>
+      Small actions. Greener communities.
+    </div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div class="top-left">
+        <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
+        <div>
+          <div class="eyebrow">GreenCaps Foundation · Operations</div>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+      </div>
+      <div class="topright">
+        <span class="date-chip" id="headerDate"></span>
+        <div class="user-pill">
+          <div class="avatar" id="userAvatar">GC</div>
+          <div class="user-meta">
+            <b id="currentUserName">User</b>
+            <span id="currentUserRole">Role</span>
+          </div>
+        </div>
+        <button class="btn danger sm" onclick="logout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- ==================== DASHBOARD ==================== -->
+      <section id="page-dashboard" class="page active">
+        <div class="intro">
+          <div>
+            <h2 id="welcomeHeading">Welcome to GreenCaps</h2>
+            <p>Real-time operational overview of volunteers, community drives, attendance, and finances.</p>
+          </div>
+          <div class="intro-actions">
+            <button class="btn" onclick="window.print()">⎙ Print Overview</button>
+            <button class="btn primary write-action" onclick="go('drives');openDriveForm()">＋ Create Drive</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-top"><span class="label">Registered Volunteers</span><div class="stat-ico">♧</div></div>
+            <div class="value" id="statVolunteers">0</div>
+            <div class="note" id="statVolunteersNote">0 active members</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><span class="label">Community Drives</span><div class="stat-ico">✳</div></div>
+            <div class="value" id="statDrives">0</div>
+            <div class="note" id="statDrivesNote">Planned &amp; completed events</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><span class="label">Volunteer Participations</span><div class="stat-ico">✓</div></div>
+            <div class="value" id="statParticipations">0</div>
+            <div class="note" id="statHoursNote">0 total service hours</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><span class="label">Net Fund Balance</span><div class="stat-ico">₹</div></div>
+            <div class="value" id="statBalance">₹0</div>
+            <div class="note" id="statExpensesNote">₹0 total expenses</div>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div class="panel" id="quickActionsPanel">
+            <div class="panelhead"><h3>Quick Actions</h3><span class="sub">Based on your assigned permissions</span></div>
+            <div class="quick" id="quickActionsContainer"></div>
+          </div>
+          <div class="panel">
+            <div class="panelhead"><h3>Drive Portfolio</h3><span class="sub">Distribution by activity type</span></div>
+            <div id="driveBreakdown"><div class="empty">Add drives to view portfolio breakdown.</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panelhead">
+            <div><h3>Upcoming &amp; Recent Drives</h3><span class="sub">Latest scheduled foundation activities</span></div>
+            <button class="btn sm" onclick="go('drives')">View All Drives →</button>
+          </div>
+          <div id="recentDrives"></div>
+        </div>
+
+        <div class="cols equal">
+          <div class="panel">
+            <div class="panelhead">
+              <h3>Attendance Summary</h3>
+              <button class="btn sm" onclick="go('participation')">Open Attendance →</button>
+            </div>
+            <div id="dashboardAttendanceSummary"></div>
+          </div>
+          <div class="panel">
+            <div class="panelhead">
+              <h3>Upcoming Birthdays</h3>
+              <span class="sub">Next 30 days</span>
+            </div>
+            <div id="upcomingBirthdays"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VOLUNTEERS ==================== -->
+      <section id="page-volunteers" class="page">
+        <div class="intro">
+          <div><h2>Volunteer Master</h2><p>Central directory of member profiles, skills, locations, and emergency contacts.</p></div>
+          <div class="intro-actions">
+            <button class="btn" onclick="exportCSV('volunteers')">⇩ Export CSV</button>
+            <button class="btn primary write-action" onclick="openVolunteerForm()">＋ Add Volunteer</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search"><input id="volSearch" placeholder="Search name, ID, phone, skill, address…" oninput="renderVolunteers()" /></div>
+              <select id="volStatusFilter" class="filter-sel" onchange="renderVolunteers()">
+                <option value="">All Statuses</option>
+                <option>Active</option>
+                <option>Inactive</option>
+                <option>On Hold</option>
+              </select>
+            </div>
+            <span class="sub" id="volCountLabel">0 records</span>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>Volunteer</th><th>ID</th><th>Date of Birth</th><th>Address / Location</th><th>Contact</th><th>Designation</th><th>Skills</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="volunteerRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PROJECTS ==================== -->
+      <section id="page-projects" class="page">
+        <div class="intro">
+          <div><h2>Projects</h2><p>Track long-term environmental initiatives, grant budgets, and completion progress.</p></div>
+          <div class="intro-actions">
+            <button class="btn" onclick="exportCSV('projects')">⇩ Export CSV</button>
+            <button class="btn primary write-action" onclick="openProjectForm()">＋ Add Project</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search"><input id="projectSearch" placeholder="Search project name, code, partner, lead…" oninput="renderProjects()" /></div>
+              <select id="projectStatusFilter" class="filter-sel" onchange="renderProjects()">
+                <option value="">All Statuses</option>
+                <option>Planned</option>
+                <option>In Progress</option>
+                <option>On Hold</option>
+                <option>Completed</option>
+                <option>Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>Project</th><th>Code</th><th>Period</th><th>Coordinator</th><th>Partner</th><th>Budget</th><th>Progress</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="projectRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DRIVES & EVENTS ==================== -->
+      <section id="page-drives" class="page">
+        <div class="intro">
+          <div><h2>Drives &amp; Events</h2><p>Plan cleanliness drives, river cleanups, awareness campaigns, and plantation events.</p></div>
+          <div class="intro-actions">
+            <button class="btn" onclick="exportCSV('drives')">⇩ Export CSV</button>
+            <button class="btn primary write-action" onclick="openDriveForm()">＋ Create Drive</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search"><input id="driveSearch" placeholder="Search drive, location, coordinator…" oninput="renderDrives()" /></div>
+              <select id="driveTypeFilter" class="filter-sel" onchange="renderDrives()">
+                <option value="">All Activity Types</option>
+                <option>Cleanliness Drive</option>
+                <option>Public Awareness Drive</option>
+                <option>Plantation Drive</option>
+                <option>River / Ghat Cleanup</option>
+                <option>Other</option>
+              </select>
+              <select id="driveStatusFilter" class="filter-sel" onchange="renderDrives()">
+                <option value="">All Statuses</option>
+                <option>Planned</option>
+                <option>Confirmed</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+                <option>Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>Drive</th><th>Type</th><th>Date</th><th>Location</th><th>Coordinator</th><th>Target</th><th>Attendance</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="driveRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PARTICIPATION & ATTENDANCE ==================== -->
+      <section id="page-participation" class="page">
+        <div class="intro">
+          <div><h2>Participation &amp; Attendance</h2><p>Log volunteer presence (P / A / Not Applicable), field hours, assigned tasks, and remarks.</p></div>
+          <div class="intro-actions">
+            <button class="btn" onclick="exportCSV('participations')">⇩ Export CSV</button>
+            <button class="btn primary write-action" onclick="openParticipationForm()">＋ Record Attendance</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search"><input id="partSearch" placeholder="Search volunteer, drive, task, remarks…" oninput="renderParticipations()" /></div>
+              <select id="partStatusFilter" class="filter-sel" onchange="renderParticipations()">
+                <option value="">All Attendance</option>
+                <option value="P-present">P-present</option>
+                <option value="A-Absent">A-Absent</option>
+                <option value="Not Applicable">Not Applicable</option>
+              </select>
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Drive</th><th>Volunteer</th><th>Attendance</th><th>Hours</th><th>Task</th><th>Remarks if Any</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="partRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FINANCE & EXPENSES ==================== -->
+      <section id="page-finance" class="page">
+        <div class="intro">
+          <div><h2>Finance &amp; Expenses</h2><p>Track donations, grants, and operational drive expenses with full reference trails.</p></div>
+          <div class="intro-actions">
+            <button class="btn" onclick="window.print()">⎙ Print Ledger</button>
+            <button class="btn" onclick="exportCSV('finance')">⇩ Export CSV</button>
+            <button class="btn primary write-action" onclick="openFinanceForm()">＋ Add Transaction</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-top"><span class="label">Total Income</span><div class="stat-ico">↑</div></div><div class="value" id="financeIncome">₹0</div><div class="note">Donations &amp; grants</div></div>
+          <div class="stat"><div class="stat-top"><span class="label">Total Expenses</span><div class="stat-ico">↓</div></div><div class="value" id="financeExpense">₹0</div><div class="note">Drive &amp; operational spend</div></div>
+          <div class="stat"><div class="stat-top"><span class="label">Net Balance</span><div class="stat-ico">₹</div></div><div class="value" id="financeBalance">₹0</div><div class="note">Available foundation funds</div></div>
+          <div class="stat"><div class="stat-top"><span class="label">Transactions</span><div class="stat-ico">#</div></div><div class="value" id="financeCount">0</div><div class="note">Total ledger entries</div></div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search"><input id="financeSearch" placeholder="Search category, drive, reference, notes…" oninput="renderFinance()" /></div>
+              <select id="financeTypeFilter" class="filter-sel" onchange="renderFinance()">
+                <option value="">All Types</option>
+                <option>Income</option>
+                <option>Expense</option>
+              </select>
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Type</th><th>Category</th><th>Drive / Project</th><th>Mode</th><th>Amount</th><th>Reference</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="financeRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== INVENTORY & SUPPLIES ==================== -->
+      <section id="page-inventory" class="page">
+        <div class="intro">
+          <div><h2>Inventory &amp; Supplies</h2><p>Monitor stock levels of green caps, safety gear, saplings, and cleanup equipment.</p></div>
+          <div class="intro-actions">
+            <button class="btn" onclick="exportCSV('inventory')">⇩ Export CSV</button>
+            <button class="btn primary write-action" onclick="openInventoryForm()">＋ Add Item</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search"><input id="invSearch" placeholder="Search item, category, custodian…" oninput="renderInventory()" /></div>
+              <select id="invCatFilter" class="filter-sel" onchange="renderInventory()">
+                <option value="">All Categories</option>
+                <option>Caps &amp; Uniforms</option>
+                <option>Cleanliness supplies</option>
+                <option>Plantation supplies</option>
+                <option>Safety equipment</option>
+              </select>
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>Item</th><th>Category</th><th>Quantity</th><th>Unit</th><th>Custodian / Storage</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="inventoryRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== OFFICIAL REGISTERS ==================== -->
+      <section id="page-registers" class="page">
+        <div class="intro">
+          <div><h2>Official Registers</h2><p>Maintain statutory registers for official letters and certificates issued by GreenCaps Foundation.</p></div>
+          <div class="intro-actions">
+            <button class="btn" onclick="window.print()">⎙ Print Registers</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panelhead">
+            <div><h3>Issued Letter Register</h3><span class="sub">Official correspondence &amp; authorizations</span></div>
+            <button class="btn primary sm write-action" onclick="openRegisterForm('letters')">＋ Add Letter</button>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Date</th><th>Letter No.</th><th>Subject</th><th>Recipient</th><th>Issued By</th><th>Actions</th></tr></thead>
+              <tbody id="letterRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panelhead">
+            <div><h3>Issued Certificate Register</h3><span class="sub">Participation, appreciation &amp; volunteer service certificates</span></div>
+            <button class="btn primary sm write-action" onclick="openRegisterForm('certificates')">＋ Add Certificate</button>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Date</th><th>Certificate No.</th><th>Recipient</th><th>Certificate Type</th><th>Actions</th></tr></thead>
+              <tbody id="certificateRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DATA IMPORT ==================== -->
+      <section id="page-import" class="page">
+        <div class="intro">
+          <div><h2>Data Import</h2><p>Bulk upload volunteers and inventory stock from standard CSV spreadsheets.</p></div>
+        </div>
+        <div class="cols equal">
+          <div class="panel">
+            <div class="panelhead"><h3>Bulk Import Volunteers</h3><button class="btn sm" onclick="downloadTemplate('members')">⇩ CSV Template</button></div>
+            <div class="dropzone">
+              <input id="memberImportFile" type="file" accept=".csv" />
+              <p class="small muted" style="margin:8px 0 0">Columns: Volunteer ID, Name, Date of Birth, Address, Mobile, Email, Designation</p>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:flex-end">
+              <button class="btn primary write-action" onclick="previewImport('members')">Import Volunteers</button>
+            </div>
+            <div id="memberImportResult" class="small muted" style="margin-top:10px"></div>
+          </div>
+          <div class="panel">
+            <div class="panelhead"><h3>Bulk Import Inventory</h3><button class="btn sm" onclick="downloadTemplate('items')">⇩ CSV Template</button></div>
+            <div class="dropzone">
+              <input id="itemImportFile" type="file" accept=".csv" />
+              <p class="small muted" style="margin:8px 0 0">Columns: Item Name, Category, Quantity, Unit</p>
+            </div>
+            <div style="margin-top:12px;display:flex;justify-content:flex-end">
+              <button class="btn primary write-action" onclick="previewImport('items')">Import Inventory</button>
+            </div>
+            <div id="itemImportResult" class="small muted" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== REPORTS & EXPORTS ==================== -->
+      <section id="page-reports" class="page">
+        <div class="intro">
+          <div><h2>Reports &amp; Exports</h2><p>Download structured CSV datasets and full JSON backups for audits and MIS reporting.</p></div>
+          <div class="intro-actions">
+            <button class="btn" onclick="window.print()">⎙ Print Summary</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panelhead"><h3>Executive Snapshot</h3><span class="sub">Live foundation metrics</span></div>
+          <div id="reportSummary" style="font-size:13.5px;line-height:1.8"></div>
+        </div>
+        <div class="reportcards">
+          <div class="reportcard"><div><strong>Volunteer Directory</strong><p>Complete member master with DOB, address, skills &amp; status.</p></div><button class="btn" onclick="exportCSV('volunteers')">⇩ Export CSV</button></div>
+          <div class="reportcard"><div><strong>Drives &amp; Events</strong><p>All planned, active, and completed foundation drives.</p></div><button class="btn" onclick="exportCSV('drives')">⇩ Export CSV</button></div>
+          <div class="reportcard"><div><strong>Attendance &amp; Hours</strong><p>Full participation logs with status and site remarks.</p></div><button class="btn" onclick="exportCSV('participations')">⇩ Export CSV</button></div>
+          <div class="reportcard"><div><strong>Finance Ledger</strong><p>Income, donations, grants, and itemized drive expenses.</p></div><button class="btn" onclick="exportCSV('finance')">⇩ Export CSV</button></div>
+          <div class="reportcard"><div><strong>Inventory Stock</strong><p>Current supply quantities, units, and custodians.</p></div><button class="btn" onclick="exportCSV('inventory')">⇩ Export CSV</button></div>
+          <div class="reportcard"><div><strong>Full JSON Database</strong><p>Complete system snapshot for archival or migration.</p></div><button class="btn primary" onclick="downloadBackup()">⇩ Download JSON</button></div>
+        </div>
+      </section>
+
+      <!-- ==================== USERS & PERMISSIONS ==================== -->
+      <section id="page-users" class="page">
+        <div class="intro">
+          <div><h2>Users &amp; Tab-Wise Permissions</h2><p>Manage team accounts, authority levels, and individual workspace tab assignments.</p></div>
+          <div class="intro-actions">
+            <button class="btn" onclick="exportCSV('users')">⇩ Export CSV</button>
+            <button class="btn primary admin-action" onclick="openUserForm()">＋ Add User</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search"><input id="userSearch" placeholder="Search name, username, role…" oninput="renderUsers()" /></div>
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>Name / Role</th><th>Username</th><th>Password</th><th>Access Level</th><th>Assigned Workspace Tabs</th><th>Actions</th></tr></thead>
+              <tbody id="userRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== BACKUP & SETTINGS ==================== -->
+      <section id="page-backup" class="page">
+        <div class="intro">
+          <div><h2>Backup &amp; System Settings</h2><p>Manage local database backups, restore snapshots, or load sample data for testing.</p></div>
+        </div>
+        <div class="cols equal">
+          <div class="panel">
+            <div class="panelhead"><h3>Database Backup &amp; Recovery</h3></div>
+            <p class="small muted" style="margin-top:0">All records are saved in this browser's local storage. Download a JSON backup regularly to safeguard organizational data or transfer it to another device.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+              <button class="btn primary" onclick="downloadBackup()">⇩ Download JSON Backup</button>
+              <label class="btn write-action" for="restoreFile">⇧ Restore JSON Backup</label>
+              <input id="restoreFile" type="file" accept=".json" style="display:none" onchange="restoreBackup(event)" />
+            </div>
+            <div id="backupMessage" class="small muted" style="margin-top:12px"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panelhead"><h3>System Maintenance</h3></div>
+            <p class="small muted" style="margin-top:0">Storage used: <b id="storageUsage">0 KB</b> · Active database key: <code>greencaps_foundation_ops_v1</code></p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+              <button class="btn soft admin-action" onclick="loadSampleData()">✦ Load Demo Sample Data</button>
+              <button class="btn danger admin-action" onclick="clearAllData()">Reset All System Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      GreenCaps Foundation · Section 8 Company · Volunteer, Drive &amp; Operations Management Portal
+    </footer>
+  </main>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Volunteer Modal -->
+<div class="modal-backdrop" id="volunteerModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="volFormTitle">Add Volunteer</h3><button class="btn sm" onclick="closeModal('volunteerModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="volunteerForm" onsubmit="saveVolunteer(event)">
+        <input type="hidden" id="volEditId" />
+        <div class="formgrid">
+          <div class="field"><label>Full Name *</label><input id="volName" required /></div>
+          <div class="field"><label>Volunteer ID *</label><input id="volId" placeholder="GC-VOL-001" required /></div>
+          <div class="field"><label>Date of Birth</label><input id="volDob" type="date" /></div>
+          <div class="field"><label>Address / Location *</label><input id="volAddress" placeholder="Ward / Colony / City" required /></div>
+          <div class="field"><label>Mobile Number *</label><input id="volPhone" required /></div>
+          <div class="field"><label>Email</label><input id="volEmail" type="email" /></div>
+          <div class="field"><label>Designation / Role *</label><input id="volDesignation" placeholder="Site Coordinator, Volunteer…" required /></div>
+          <div class="field"><label>Skills / Interests</label><input id="volSkills" placeholder="First Aid, Photography, Logistics…" /></div>
+          <div class="field"><label>Joining Date</label><input id="volJoin" type="date" /></div>
+          <div class="field"><label>Availability</label><select id="volAvailability"><option>Flexible</option><option>Weekdays</option><option>Weekends</option><option>Occasional</option></select></div>
+          <div class="field"><label>Emergency Contact</label><input id="volEmergency" /></div>
+          <div class="field"><label>Status</label><select id="volStatus"><option>Active</option><option>Inactive</option><option>On Hold</option></select></div>
+          <div class="field full"><label>Notes</label><textarea id="volNotes"></textarea></div>
+        </div>
+        <div class="formactions">
+          <button type="button" class="btn" onclick="closeModal('volunteerModal')">Cancel</button>
+          <button class="btn primary">Save Volunteer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Project Modal -->
+<div class="modal-backdrop" id="projectModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="projectFormTitle">Add Project</h3><button class="btn sm" onclick="closeModal('projectModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="projectForm" onsubmit="saveProject(event)">
+        <input type="hidden" id="projectEditId" />
+        <div class="formgrid">
+          <div class="field"><label>Project Name *</label><input id="projectName" required /></div>
+          <div class="field"><label>Project Code</label><input id="projectCode" placeholder="GC-PRJ-2026" /></div>
+          <div class="field"><label>Start Date</label><input id="projectStart" type="date" /></div>
+          <div class="field"><label>Target End Date</label><input id="projectEnd" type="date" /></div>
+          <div class="field"><label>Coordinator</label><input id="projectLead" /></div>
+          <div class="field"><label>Partner / Funder</label><input id="projectPartner" /></div>
+          <div class="field"><label>Approved Budget (₹)</label><input id="projectBudget" type="number" min="0" value="0" /></div>
+          <div class="field"><label>Progress (%)</label><input id="projectPercent" type="number" min="0" max="100" value="0" /></div>
+          <div class="field"><label>Status</label><select id="projectStatus"><option>Planned</option><option>In Progress</option><option>On Hold</option><option>Completed</option><option>Cancelled</option></select></div>
+          <div class="field"><label>Location</label><input id="projectLocation" /></div>
+          <div class="field full"><label>Objectives / Notes</label><textarea id="projectNotes"></textarea></div>
+        </div>
+        <div class="formactions">
+          <button type="button" class="btn" onclick="closeModal('projectModal')">Cancel</button>
+          <button class="btn primary">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Drive Modal -->
+<div class="modal-backdrop" id="driveModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="driveFormTitle">Create Drive</h3><button class="btn sm" onclick="closeModal('driveModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="driveForm" onsubmit="saveDrive(event)">
+        <input type="hidden" id="driveEditId" />
+        <div class="formgrid">
+          <div class="field"><label>Drive Name *</label><input id="driveName" required /></div>
+          <div class="field"><label>Activity Type *</label><select id="driveType"><option>Cleanliness Drive</option><option>Public Awareness Drive</option><option>Plantation Drive</option><option>River / Ghat Cleanup</option><option>Other</option></select></div>
+          <div class="field"><label>Event Date *</label><input id="driveDate" type="date" required /></div>
+          <div class="field"><label>End Date</label><input id="driveEndDate" type="date" /></div>
+          <div class="field"><label>Location *</label><input id="driveLocation" required /></div>
+          <div class="field"><label>Coordinator</label><input id="driveLead" /></div>
+          <div class="field"><label>Target Volunteers</label><input id="driveTarget" type="number" min="0" value="0" /></div>
+          <div class="field"><label>Status</label><select id="driveStatus"><option>Planned</option><option>Confirmed</option><option>In Progress</option><option>Completed</option><option>Cancelled</option></select></div>
+          <div class="field full"><label>Activity Plan / Notes</label><textarea id="driveNotes"></textarea></div>
+        </div>
+        <div class="formactions">
+          <button type="button" class="btn" onclick="closeModal('driveModal')">Cancel</button>
+          <button class="btn primary">Save Drive</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Drive Roster Modal -->
+<div class="modal-backdrop" id="rosterModal">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <div>
+        <h3 id="rosterTitle">Drive Attendance &amp; Volunteer Availability</h3>
+        <div class="sub" id="rosterSub"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" onclick="window.print()">⎙ Print</button>
+        <button class="btn sm" onclick="closeModal('rosterModal')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="stats" style="margin-bottom:14px" id="rosterStats"></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Volunteer</th><th>ID</th><th>Phone</th><th>Location</th><th>Status</th><th>Hours</th><th>Remarks</th></tr></thead>
+          <tbody id="rosterRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Participation Modal -->
+<div class="modal-backdrop" id="partModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="partFormTitle">Record Attendance</h3><button class="btn sm" onclick="closeModal('partModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="partForm" onsubmit="saveParticipation(event)">
+        <input type="hidden" id="partEditId" />
+        <div class="formgrid">
+          <div class="field"><label>Drive *</label><select id="partDrive" required></select></div>
+          <div class="field"><label>Volunteer *</label><select id="partVolunteer" required></select></div>
+          <div class="field"><label>Date *</label><input id="partDate" type="date" required /></div>
+          <div class="field"><label>Attendance Status</label><select id="partStatus"><option value="P-present">P-present</option><option value="A-Absent">A-Absent</option><option value="Not Applicable">Not Applicable</option></select></div>
+          <div class="field"><label>Service Hours</label><input id="partHours" type="number" min="0" step=".5" value="0" /></div>
+          <div class="field"><label>Assigned Task</label><input id="partTask" placeholder="Plantation, Waste Collection…" /></div>
+          <div class="field full"><label>Remarks if Any</label><textarea id="partRemarks" placeholder="Site observations or notes…"></textarea></div>
+        </div>
+        <div class="formactions">
+          <button type="button" class="btn" onclick="closeModal('partModal')">Cancel</button>
+          <button class="btn primary">Save Attendance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Finance Modal -->
+<div class="modal-backdrop" id="financeModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="financeFormTitle">Add Transaction</h3><button class="btn sm" onclick="closeModal('financeModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="financeForm" onsubmit="saveFinance(event)">
+        <input type="hidden" id="finEditId" />
+        <div class="formgrid">
+          <div class="field"><label>Date *</label><input id="finDate" type="date" required /></div>
+          <div class="field"><label>Type *</label><select id="finType"><option>Expense</option><option>Income</option></select></div>
+          <div class="field"><label>Category *</label><select id="finCategory"><option>Travel &amp; Transport</option><option>Food &amp; Refreshments</option><option>Materials &amp; Supplies</option><option>Plantation / Cleanup</option><option>Donation</option><option>Grant</option><option>Other</option></select></div>
+          <div class="field"><label>Amount (₹) *</label><input id="finAmount" type="number" min=".01" step=".01" required /></div>
+          <div class="field"><label>Linked Drive</label><select id="finDrive"></select></div>
+          <div class="field"><label>Payment Mode</label><select id="finMode"><option>UPI</option><option>Bank Transfer</option><option>Cash</option></select></div>
+          <div class="field full"><label>Reference / Voucher No.</label><input id="finRef" placeholder="UTR / Receipt / Bill No." /></div>
+          <div class="field full"><label>Notes</label><textarea id="finNotes"></textarea></div>
+        </div>
+        <div class="formactions">
+          <button type="button" class="btn" onclick="closeModal('financeModal')">Cancel</button>
+          <button class="btn primary">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Inventory Modal -->
+<div class="modal-backdrop" id="inventoryModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="invFormTitle">Add Inventory Item</h3><button class="btn sm" onclick="closeModal('inventoryModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="inventoryForm" onsubmit="saveInventory(event)">
+        <input type="hidden" id="invEditId" />
+        <div class="formgrid">
+          <div class="field"><label>Item Name *</label><input id="invName" required /></div>
+          <div class="field"><label>Category</label><select id="invCategory"><option>Caps &amp; Uniforms</option><option>Cleanliness supplies</option><option>Plantation supplies</option><option>Safety equipment</option></select></div>
+          <div class="field"><label>Quantity *</label><input id="invQty" type="number" min="0" required /></div>
+          <div class="field"><label>Unit</label><select id="invUnit"><option>Pieces</option><option>Sets</option><option>Kg</option><option>Boxes</option></select></div>
+          <div class="field full"><label>Storage / Custodian</label><input id="invStorage" placeholder="Store room / Team member name" /></div>
+        </div>
+        <div class="formactions">
+          <button type="button" class="btn" onclick="closeModal('inventoryModal')">Cancel</button>
+          <button class="btn primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Register Modal -->
+<div class="modal-backdrop" id="registerModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="registerFormTitle">Add Entry</h3><button class="btn sm" onclick="closeModal('registerModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="registerForm" onsubmit="saveRegister(event)">
+        <input type="hidden" id="registerType" />
+        <input type="hidden" id="registerEditId" />
+        <div class="formgrid" id="registerFields"></div>
+        <div class="formactions">
+          <button type="button" class="btn" onclick="closeModal('registerModal')">Cancel</button>
+          <button class="btn primary">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- User Modal -->
+<div class="modal-backdrop" id="userModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="userFormTitle">Add User &amp; Permissions</h3><button class="btn sm" onclick="closeModal('userModal')">✕</button></div>
+    <div class="modal-body">
+      <form id="userForm" onsubmit="saveUser(event)">
+        <input type="hidden" id="userEditId" />
+        <div class="formgrid">
+          <div class="field"><label>Full Name *</label><input id="userName" required /></div>
+          <div class="field"><label>Username *</label><input id="userUsername" required /></div>
+          <div class="field"><label>Password *</label><input id="userPassword" required /></div>
+          <div class="field"><label>Designation / Role</label><input id="userDesignation" placeholder="Coordinator, Lead…" /></div>
+          <div class="field"><label>Permission Level *</label>
+            <select id="userPermission">
+              <option value="Full Access">Full Access (Admin authority)</option>
+              <option value="Entry / Modify Only">Entry / Modify Only (Add &amp; edit permitted tabs)</option>
+              <option value="View Only">View Only (Read only access)</option>
+            </select>
+          </div>
+          <div class="field"><label>Operational Scope</label><input id="userScope" placeholder="All sites / specific area" /></div>
+          <div class="field full">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <label style="margin:0">Assign Workspace Tabs</label>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="btn sm" onclick="setAllTabCheckboxes(true)">Select All</button>
+                <button type="button" class="btn sm" onclick="setAllTabCheckboxes(false)">Clear All</button>
+              </div>
+            </div>
+            <div class="tab-checkbox-grid" id="tabCheckboxesContainer"></div>
+          </div>
+        </div>
+        <div class="formactions">
+          <button type="button" class="btn" onclick="closeModal('userModal')">Cancel</button>
+          <button class="btn primary">Save User &amp; Permissions</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toastStack"></div>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
